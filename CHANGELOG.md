@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Tag names, Antlers tag parameters,
 config keys and facade methods are part of the public API from the first release.
 
+## [2.9.2] — 2026-11-30
+
+### Fixed
+
+- Control Panel: an event created straight as published now goes through `publish()`, so `published_at` is stamped. Before, such an event had no `published_at`.
+- Control Panel bulk actions: "cancel" skips occurrences that are already cancelled, and "delete" skips dates that were removed after the list was loaded. The success message counts only what was really changed.
+- Feeds: when the occurrence feed is cut at `events.feeds.max_occurrences`, a notice is logged, at most once an hour. The feed output itself is unchanged.
+- Activity ledger: before a failed `statamic-activity` entry is reported, a warning is logged with the activity type, dedupe key, subject and exception class.
+- `Rsvps::set()` throws an `InvalidArgumentException` that names the unknown status and lists the allowed ones, instead of a bare `ValueError`.
+
+### Upgrading
+
+- No migration, no new config key. The Control Panel bundle is unchanged.
+
 ## [2.9.1] — 2026-11-17
 
 ### Fixed
