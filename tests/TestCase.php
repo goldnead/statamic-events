@@ -9,6 +9,7 @@ use Goldnead\Events\Facades\Events;
 use Goldnead\Events\Http\Controllers\CalendarController;
 use Goldnead\Events\ServiceProvider;
 use Goldnead\Events\Tests\Feature\RouteParameterCollisionTest;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Orchestra\Testbench\TestCase as Orchestra;
@@ -20,6 +21,18 @@ use Statamic\Statamic;
 abstract class TestCase extends Orchestra
 {
     use RefreshDatabase;
+
+    /** Where this test's roles.yaml and groups.yaml go; removed again in tearDown. */
+    private ?string $usersDirectory = null;
+
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+
+        if ($this->usersDirectory !== null && is_dir($this->usersDirectory)) {
+            (new Filesystem)->deleteDirectory($this->usersDirectory);
+        }
+    }
 
     protected function setUp(): void
     {
@@ -83,6 +96,15 @@ abstract class TestCase extends Orchestra
         // File-backed users: this addon has no opinion on where users live, and
         // the CP route tests only need somebody the Gate recognises.
         $app['config']->set('statamic.users.repository', 'file');
+
+        // Roles and groups live in YAML files. By default those are the files
+        // in the Testbench skeleton under vendor/, which every run adds to and
+        // nothing removes. Statamic builds one stache index per role, so the
+        // suite got slower with every run. A directory of its own per test
+        // keeps it at the speed of its first run.
+        $this->usersDirectory = sys_get_temp_dir().'/events-tests-'.getmypid().'-'.uniqid();
+        $app['config']->set('statamic.users.repositories.file.paths.roles', $this->usersDirectory.'/roles.yaml');
+        $app['config']->set('statamic.users.repositories.file.paths.groups', $this->usersDirectory.'/groups.yaml');
 
         // The `statamic.cp` group contains ContactOutpost, which phones Statamic's
         // licensing service on every Control Panel request. In a suite that means
