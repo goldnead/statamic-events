@@ -148,6 +148,24 @@ it('bounds a date range with from and to', function () {
     expect($ids)->toBe([$inside->uuid]);
 });
 
+it('hands a template the ticketing fields of a date', function () {
+    $event = Event::factory()->published()->create();
+    Occurrence::factory()->for($event)->create([
+        'venue_postal_code' => '63263',
+        'tickets_url' => 'https://tickets.test/hugenottenhalle',
+        'is_free' => false,
+        'presale_starts_at' => CarbonImmutable::parse('2026-09-01 08:00', 'UTC'),
+    ]);
+
+    $row = tag()->occurrences()[0];
+
+    // A concert page links to the box office; the column existed since 2.3, the tag never said so.
+    expect($row['tickets_url'])->toBe('https://tickets.test/hugenottenhalle')
+        ->and($row['is_free'])->toBeFalse()
+        ->and($row['venue_postal_code'])->toBe('63263')
+        ->and($row['presale_starts_at']->format('Y-m-d'))->toBe('2026-09-01');
+});
+
 it('carries the event onto every date so a listing needs one loop', function () {
     $event = Event::factory()->published()->create(['title' => 'Chorworkshop']);
     Occurrence::factory()->for($event)->create();

@@ -174,7 +174,8 @@ Lists dates, oldest first.
 
 Each date exposes `starts_at` and `ends_at` **in the date's own timezone**, `starts_at_utc` and
 `ends_at_utc` for arithmetic, `timezone`, `all_day`, `cancelled`, `cancellation_reason`, `online`,
-`online_url`, the `venue_*` fields, a one-line `location`, an `ics_url`, and the whole `event`.
+`online_url`, the `venue_*` fields, `tickets_url`, `is_free`, `presale_starts_at`, a one-line
+`location`, an `ics_url`, and the whole `event`.
 
 ```antlers
 {{ events:occurrences event="chorworkshop-frankfurt" }}
