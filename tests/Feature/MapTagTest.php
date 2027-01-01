@@ -28,4 +28,10 @@ it('puts upcoming dates with coordinates on the map and counts the rest', functi
         ->and($map['markers'][0]['latitude'])->toBe(48.2)
         ->and($map['markers'][0]['longitude'])->toBe(16.3)
         ->and($map['markers'][0]['venue_postal_code'])->toBe('A-1070');
+
+    // The limit counts venues: an online date must not use it up.
+    $date(['venue_name' => null, 'online_url' => 'https://example.test/live', 'starts_at' => now()->addDay()]);
+    $limited = resolve(EventsTag::class)->setParser(Antlers::parser())->setContext([])->setParameters(['limit' => 1])->map()[0];
+
+    expect($limited['total'])->toBe(1);
 });

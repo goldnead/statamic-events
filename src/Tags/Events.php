@@ -83,7 +83,13 @@ class Events extends Tags
             'upcoming' => true,
             'include_cancelled' => false,
             'order' => 'asc',
+            'limit' => null,
         ]))->filter(fn (Occurrence $occurrence) => $occurrence->hasVenue());
+
+        // After the venue filter: an online date must not use up the limit.
+        if ($limit = (int) $this->params->get('limit')) {
+            $venues = $venues->take($limit);
+        }
 
         $markers = $venues
             ->filter(fn (Occurrence $o) => filled($o->venue_latitude) && filled($o->venue_longitude))
