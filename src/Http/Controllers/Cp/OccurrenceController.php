@@ -163,7 +163,9 @@ class OccurrenceController extends Controller
     /** A missed lookup must not block the save, but the editor has to hear of it. */
     private function warnIfUnplaced(Occurrence $occurrence): void
     {
-        if (Geocoder::enabled() && $occurrence->hasVenue() && blank($occurrence->venue_latitude)) {
+        $hasAddress = filled($occurrence->venue_city) || filled($occurrence->venue_postal_code);
+
+        if (Geocoder::enabled() && $hasAddress && blank($occurrence->venue_latitude) && blank($occurrence->venue_longitude)) {
             Toast::error(__('events::cp.geocoding_missed'));
         }
     }

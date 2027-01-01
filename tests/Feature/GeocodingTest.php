@@ -61,6 +61,21 @@ it('keeps a hand-typed point when the address changes', function () {
     Http::assertNothingSent();
 });
 
+it('remembers a point typed while the switch was off', function () {
+    Http::fake(['*' => Http::response([['lat' => '48.1934', 'lon' => '16.3712']])]);
+
+    $date = geoDate()->fresh();
+
+    config(['events.geocoding.enabled' => false]);
+    $date->update(['venue_latitude' => '1.5', 'venue_longitude' => '2.5']);
+
+    config(['events.geocoding.enabled' => true]);
+    $date->update(['venue_address' => 'Weg 1a']);
+
+    expect((float) $date->fresh()->venue_latitude)->toBe(1.5);
+    Http::assertSentCount(1);
+});
+
 it('leaves a single typed coordinate alone', function () {
     Http::fake();
 

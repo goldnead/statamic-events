@@ -37,11 +37,6 @@ class Geocoder
      */
     public static function fill(Occurrence $occurrence): void
     {
-        if (! self::enabled()) {
-            return;
-        }
-
-        $moved = $occurrence->exists && $occurrence->isDirty(self::ADDRESS);
         $empty = blank($occurrence->venue_latitude) && blank($occurrence->venue_longitude);
 
         // Compared as numbers: the column hands back "48.1930000" for "48.193".
@@ -49,11 +44,17 @@ class Geocoder
             || self::differs($occurrence, 'venue_latitude')
             || self::differs($occurrence, 'venue_longitude'));
 
+        // Noted with the switch off too: what somebody types must still count as
+        // typed once it is on again.
         if ($typed) {
             $occurrence->venue_geocoded = false;
+        }
 
+        if ($typed || ! self::enabled()) {
             return;
         }
+
+        $moved = $occurrence->exists && $occurrence->isDirty(self::ADDRESS);
 
         $wanted = $empty
             ? ! $occurrence->exists || $moved || $occurrence->isDirty(['venue_latitude', 'venue_longitude'])
