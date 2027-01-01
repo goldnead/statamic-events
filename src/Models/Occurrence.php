@@ -39,6 +39,7 @@ use Illuminate\Support\Str;
  * @property string|null $venue_postal_code
  * @property string|null $venue_latitude
  * @property string|null $venue_longitude
+ * @property bool $venue_geocoded
  * @property string|null $tickets_url
  * @property bool $is_free
  * @property CarbonImmutable|null $presale_starts_at
@@ -67,6 +68,7 @@ class Occurrence extends Model
     protected $casts = [
         'all_day' => 'boolean',
         'is_free' => 'boolean',
+        'venue_geocoded' => 'boolean',
         'status' => OccurrenceStatus::class,
         'sequence' => 'integer',
     ];

@@ -2,6 +2,7 @@
 
 use Goldnead\Events\Models\Event;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 
 beforeEach(function () {
     config(['events.geocoding.enabled' => true]);
@@ -47,6 +48,32 @@ it('never overwrites coordinates entered by hand', function () {
     $date = geoDate(['venue_latitude' => '1.5', 'venue_longitude' => '2.5']);
 
     expect((float) $date->venue_latitude)->toBe(1.5);
+    Http::assertNothingSent();
+});
+
+it('keeps a hand-typed point when the address changes', function () {
+    Http::fake();
+
+    $date = geoDate(['venue_latitude' => '1.5', 'venue_longitude' => '2.5']);
+    $date->update(['venue_address' => 'Weg 1a']);
+
+    expect((float) $date->fresh()->venue_latitude)->toBe(1.5);
+    Http::assertNothingSent();
+});
+
+it('leaves a single typed coordinate alone', function () {
+    Http::fake();
+
+    expect((float) geoDate(['venue_latitude' => '1.5'])->venue_latitude)->toBe(1.5);
+    Http::assertNothingSent();
+});
+
+it('gives up instead of hanging when the cache cannot hold the throttle', function () {
+    config(['cache.default' => 'null', 'cache.stores.null' => ['driver' => 'null']]);
+    Sleep::fake();
+    Http::fake();
+
+    expect(geoDate()->exists)->toBeTrue();
     Http::assertNothingSent();
 });
 

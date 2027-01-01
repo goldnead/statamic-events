@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Sleep;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -29,9 +30,10 @@ class Geocoder
     }
 
     /**
-     * Coordinates entered by hand win. Otherwise a new date, a changed address or
-     * an emptied point is looked up, and a miss leaves both empty: a stale or
-     * `0,0` point on a map is a wrong answer nobody reports.
+     * Coordinates typed by hand are never touched, not even a single one. A date
+     * without any is looked up when it is new, its address changes or its point
+     * was emptied. A point that came from a lookup follows the address, and a miss
+     * empties it: a stale or `0,0` point is a wrong answer nobody reports.
      */
     public static function fill(Occurrence $occurrence): void
     {
@@ -40,25 +42,38 @@ class Geocoder
         }
 
         $moved = $occurrence->exists && $occurrence->isDirty(self::ADDRESS);
-        $point = [$occurrence->venue_latitude, $occurrence->venue_longitude];
-        $missing = blank($point[0]) || blank($point[1]);
+        $empty = blank($occurrence->venue_latitude) && blank($occurrence->venue_longitude);
 
-        if ($occurrence->exists) {
-            // Compared as numbers: the column hands back "48.1930000" for "48.193".
-            $typed = ! $missing && (
-                (float) $point[0] !== (float) $occurrence->getRawOriginal('venue_latitude')
-                || (float) $point[1] !== (float) $occurrence->getRawOriginal('venue_longitude')
-            );
-            $emptied = $missing && $occurrence->isDirty(['venue_latitude', 'venue_longitude']);
+        // Compared as numbers: the column hands back "48.1930000" for "48.193".
+        $typed = ! $empty && (! $occurrence->exists
+            || self::differs($occurrence, 'venue_latitude')
+            || self::differs($occurrence, 'venue_longitude'));
 
-            if ($typed || (! $moved && ! $emptied)) {
-                return;
-            }
-        } elseif (! $missing) {
+        if ($typed) {
+            $occurrence->venue_geocoded = false;
+
             return;
         }
 
-        [$occurrence->venue_latitude, $occurrence->venue_longitude] = self::locate($occurrence) ?? [null, null];
+        $wanted = $empty
+            ? ! $occurrence->exists || $moved || $occurrence->isDirty(['venue_latitude', 'venue_longitude'])
+            : $moved && $occurrence->venue_geocoded;
+
+        if (! $wanted) {
+            return;
+        }
+
+        $point = self::locate($occurrence);
+        [$occurrence->venue_latitude, $occurrence->venue_longitude] = $point ?? [null, null];
+        $occurrence->venue_geocoded = $point !== null;
+    }
+
+    private static function differs(Occurrence $occurrence, string $column): bool
+    {
+        $new = $occurrence->getAttribute($column);
+        $old = $occurrence->getRawOriginal($column);
+
+        return blank($new) || blank($old) ? blank($new) !== blank($old) : (float) $new !== (float) $old;
     }
 
     /** @return array{0: string, 1: string}|null */
@@ -79,15 +94,12 @@ class Geocoder
 
         $key = 'events.geocode.'.sha1((string) json_encode($query));
 
-        if ($cached = Cache::get($key)) {
-            return $cached;
-        }
-
         try {
-            // One request a second, across processes.
-            while (! Cache::add('events.geocode.throttle', true, 1)) {
-                Sleep::for(250)->milliseconds();
+            if ($cached = Cache::get($key)) {
+                return $cached;
             }
+
+            self::takeTurn();
 
             $response = Http::withUserAgent(self::userAgent())
                 ->timeout(5)
@@ -96,19 +108,37 @@ class Geocoder
 
             $lat = $response->json('0.lat');
             $lon = $response->json('0.lon');
+
+            if (! is_numeric($lat) || ! is_numeric($lon)) {
+                return null;
+            }
+
+            Cache::forever($key, [(string) $lat, (string) $lon]);
+
+            return [(string) $lat, (string) $lon];
         } catch (Throwable $e) {
             Log::warning('[events] Geocoding failed, the date is saved without coordinates.', ['exception' => $e::class]);
 
             return null;
         }
+    }
 
-        if (! is_numeric($lat) || ! is_numeric($lon)) {
-            return null;
+    /**
+     * One request a second, across processes. Two seconds, because the file and
+     * database stores count whole seconds and a one-second key can expire at once.
+     * Bounded: a cache that never grants the key must not hang the save.
+     */
+    private static function takeTurn(): void
+    {
+        for ($try = 0; $try < 16; $try++) {
+            if (Cache::add('events.geocode.throttle', true, 2)) {
+                return;
+            }
+
+            Sleep::for(250)->milliseconds();
         }
 
-        Cache::forever($key, [(string) $lat, (string) $lon]);
-
-        return [(string) $lat, (string) $lon];
+        throw new RuntimeException('No turn for a geocoding request.');
     }
 
     private static function userAgent(): string
