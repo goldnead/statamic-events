@@ -73,6 +73,7 @@ return [
     'field_venue_country' => 'Land',
     'field_venue_latitude' => 'Breitengrad',
     'field_venue_longitude' => 'Längengrad',
+    'geocoding_missed' => 'Ohne Koordinaten gespeichert: die Adresse wurde nicht gefunden. Bitte korrigieren oder die Koordinaten von Hand eintragen.',
     'section_tickets' => 'Tickets',
     'section_tickets_instructions' => 'Jeder Termin wird einzeln verkauft, darum steht der Link hier und nicht am Event.',
     'field_tickets_url' => 'Ticket-Link',

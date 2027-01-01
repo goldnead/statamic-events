@@ -13,6 +13,7 @@ use Goldnead\Events\Events\OccurrenceRescheduled;
 use Goldnead\Events\Events\OccurrenceScheduled;
 use Goldnead\Events\Exceptions\InvalidOccurrenceWindow;
 use Goldnead\Events\Exceptions\UnlocatableOccurrence;
+use Goldnead\Events\Support\Geocoder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -133,6 +134,10 @@ class Occurrence extends Model
             $occurrence->assertLocatable();
             $occurrence->assertOrdered();
             $occurrence->assertPresaleOrdered();
+        });
+
+        static::saving(function (Occurrence $occurrence): void {
+            Geocoder::fill($occurrence);
         });
 
         static::updating(function (Occurrence $occurrence): void {

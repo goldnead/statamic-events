@@ -82,6 +82,26 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Geocoding
+    |--------------------------------------------------------------------------
+    |
+    | Off by default. Switched on, saving a date sends its venue address (street,
+    | postal code, city, country) to `url` to fill in the coordinates. Read the
+    | server's usage policy first, and show "© OpenStreetMap contributors"
+    | wherever the points are drawn:
+    | https://operations.osmfoundation.org/policies/nominatim/
+    |
+    */
+
+    'geocoding' => [
+        'enabled' => false,
+        'url' => 'https://nominatim.openstreetmap.org/search',
+        // Null: "goldnead/statamic-events (<app.url>)".
+        'user_agent' => null,
+    ],
+
     'rsvp' => [
         // Off: the addon behaves exactly as before and the tag reports nothing.
         'enabled' => false,

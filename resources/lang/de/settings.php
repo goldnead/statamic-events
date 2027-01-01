@@ -26,6 +26,11 @@ return [
             'description' => 'Der oeffentliche ICS-Feed, den Abonnenten in ihren Kalender legen. Aenderungen wirken beim naechsten Abruf, den der Zwischenspeicher unten durchlaesst.',
         ],
 
+        'geocoding' => [
+            'title' => 'Koordinaten',
+            'description' => 'Breiten- und Längengrad aus der Adresse, über OpenStreetMap (Nominatim). Vorher die Nutzungsregeln lesen: https://operations.osmfoundation.org/policies/nominatim/ . Wo die Punkte gezeigt werden, gehört „© OpenStreetMap-Mitwirkende“ dazu.',
+        ],
+
         'cp' => [
             'title' => 'Control Panel',
             'description' => 'Der Schalter, der das Control Panel dieses Addons ganz abschaltet (cp.enabled), steht weiterhin in config/events.php: er wird beim Registrieren der Routen und des Navigationseintrags gelesen, also bevor Einstellungen von hier gelten koennen. Aus demselben Grund bleibt bridges.activity dort — die Bruecke zum Aktivitaets-Addon haengt sich beim Booten ein.',
@@ -68,6 +73,11 @@ return [
         'feeds_cache_seconds' => [
             'label' => 'Zwischenspeicher',
             'description' => 'Wie lange eine Feed-Antwort wiederverwendet wird, in Sekunden. Solange sieht ein Abonnent eine Aenderung nicht. 0 schaltet den Zwischenspeicher ab.',
+        ],
+
+        'geocoding_enabled' => [
+            'label' => 'Koordinaten nachschlagen',
+            'description' => 'An heisst: beim Speichern eines Termins geht die Adresse des Veranstaltungsorts an OpenStreetMap. Von Hand eingetragene Koordinaten bleiben.',
         ],
 
         'cp_per_page' => [

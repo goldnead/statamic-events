@@ -26,6 +26,11 @@ return [
             'description' => 'The public ICS feed subscribers add to their calendar. Changes take effect on the next request the cache below lets through.',
         ],
 
+        'geocoding' => [
+            'title' => 'Coordinates',
+            'description' => 'Latitude and longitude from the address, via OpenStreetMap (Nominatim). Read the usage policy first: https://operations.osmfoundation.org/policies/nominatim/ . Show "© OpenStreetMap contributors" wherever the points are drawn.',
+        ],
+
         'cp' => [
             'title' => 'Control Panel',
             'description' => 'The switch that turns this addon\'s Control Panel off entirely (cp.enabled) stays in config/events.php: it is read when the routes and the navigation item are registered, which is before settings from here can apply. For the same reason bridges.activity stays there — the bridge to the activity addon attaches during boot.',
@@ -68,6 +73,11 @@ return [
         'feeds_cache_seconds' => [
             'label' => 'Cache',
             'description' => 'How long a feed response is reused, in seconds. For that long a subscriber will not see a change. 0 turns the cache off.',
+        ],
+
+        'geocoding_enabled' => [
+            'label' => 'Look up coordinates',
+            'description' => 'On means: saving a date sends the venue address to OpenStreetMap. Coordinates entered by hand stay.',
         ],
 
         'cp_per_page' => [
