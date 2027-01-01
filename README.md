@@ -195,6 +195,19 @@ Each date exposes `starts_at` and `ends_at` **in the date's own timezone**, `sta
 The same, from now on, with cancelled dates dropped. `from` moves the horizon rather than being
 ignored.
 
+### `{{ events:map }}`
+
+Upcoming dates with a venue, for a map. One row: `markers` (the same fields as a date, plus `latitude` and `longitude`), `total`, `mapped` and `missing`. Online-only and cancelled dates are left out. Takes the same parameters as `{{ events:upcoming }}`. The addon draws no map; if the points came from geocoding, show "© OpenStreetMap contributors" next to yours.
+
+```antlers
+{{ events:map type="concert" }}
+    <p>{{ mapped }} of {{ total }} on the map{{ if missing }}, {{ missing }} without location data{{ /if }}</p>
+    <ul id="map">
+        {{ markers }}<li data-lat="{{ latitude }}" data-lng="{{ longitude }}">{{ location }}</li>{{ /markers }}
+    </ul>
+{{ /events:map }}
+```
+
 ### `{{ events:next }}`
 
 The next date somebody can attend, or nothing to loop over. Cancelled dates are never "next".
