@@ -20,6 +20,7 @@ use Statamic\Tags\Tags;
  *   {{ events }}                    the events themselves
  *   {{ events:occurrences }}        dates, the general form
  *   {{ events:upcoming }}           dates from now on, cancelled ones dropped
+ *   {{ events:map }}                upcoming dates with coordinates, for a map
  *   {{ events:next }}               the next attendable date, or nothing
  *   {{ events:count }}              how many dates match
  *   {{ events:feed_url }}           the subscribable calendar URL
@@ -69,6 +70,42 @@ class Events extends Tags
             'include_cancelled' => $this->params->bool('include_cancelled', false),
             'order' => 'asc',
         ]));
+    }
+
+    /**
+     * {{ events:map }} — upcoming dates with coordinates, and how many are left
+     * out: a map that silently shows 38 of 42 looks broken. Same parameters as
+     * `upcoming`. Online-only dates count nowhere. Drawing is the site's job.
+     */
+    public function map(): array
+    {
+        $venues = app(EventManager::class)->occurrences(array_merge($this->occurrenceFilters(), [
+            'upcoming' => true,
+            'include_cancelled' => false,
+            'order' => 'asc',
+            'limit' => null,
+        ]))->filter(fn (Occurrence $occurrence) => $occurrence->hasVenue());
+
+        // After the venue filter: an online date must not use up the limit.
+        if ($limit = (int) $this->params->get('limit')) {
+            $venues = $venues->take($limit);
+        }
+
+        $markers = $venues
+            ->filter(fn (Occurrence $o) => filled($o->venue_latitude) && filled($o->venue_longitude))
+            ->map(fn (Occurrence $o) => $this->augmentOccurrence($o) + [
+                'latitude' => (float) $o->venue_latitude,
+                'longitude' => (float) $o->venue_longitude,
+            ])
+            ->values()
+            ->all();
+
+        return [[
+            'markers' => $markers,
+            'total' => $venues->count(),
+            'mapped' => count($markers),
+            'missing' => $venues->count() - count($markers),
+        ]];
     }
 
     /** {{ events:next }} — a single occurrence, or nothing to loop over. */

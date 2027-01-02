@@ -10,6 +10,7 @@ config keys and facade methods are part of the public API from the first release
 
 ### Added
 
+- `{{ events:map }}`: upcoming dates with coordinates, with the number of dates left off the map.
 - Geocoding on save, off by default (`events.geocoding.enabled`, also a settings switch). The venue address is looked up on a Nominatim server and fills `venue_latitude` / `venue_longitude`. Coordinates entered by hand are kept; a miss saves the date without coordinates and the Control Panel says so.
 
 ### Upgrading
