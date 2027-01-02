@@ -77,6 +77,10 @@ fields.
 
 ---
 
+## Geocoding
+
+Off by default. With `events.geocoding.enabled` on, saving a date sends its venue address to OpenStreetMap's Nominatim server and fills in the coordinates; coordinates typed by hand are kept. Read the [usage policy](https://operations.osmfoundation.org/policies/nominatim/) before switching it on, and show "© OpenStreetMap contributors" wherever the points are drawn. For large imports or high traffic, point `events.geocoding.url` at your own or a commercial Nominatim server.
+
 ## Usage
 
 Create an event in the Control Panel under **Content → Events**, give it as many dates as it has,

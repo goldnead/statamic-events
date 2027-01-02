@@ -107,6 +107,15 @@ class Settings implements ProvidesSettings
                 ],
             ],
             [
+                'title' => __('events::settings.groups.geocoding.title'),
+                'description' => __('events::settings.groups.geocoding.description'),
+                'fields' => [
+                    // Only the switch. The URL stays in config: an editor must
+                    // not point the server at an address of their choosing.
+                    static::field('geocoding.enabled', 'boolean'),
+                ],
+            ],
+            [
                 'title' => __('events::settings.groups.cp.title'),
                 'description' => __('events::settings.groups.cp.description'),
                 'fields' => [

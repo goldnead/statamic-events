@@ -73,6 +73,7 @@ return [
     'field_venue_country' => 'Country',
     'field_venue_latitude' => 'Latitude',
     'field_venue_longitude' => 'Longitude',
+    'geocoding_missed' => 'Saved without coordinates: the address was not found. Correct it or enter the coordinates by hand.',
     'section_tickets' => 'Tickets',
     'section_tickets_instructions' => 'Each date sells separately, so the link belongs here rather than on the event.',
     'field_tickets_url' => 'Ticket link',

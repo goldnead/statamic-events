@@ -6,11 +6,13 @@ use Carbon\CarbonImmutable;
 use Goldnead\Events\Models\Event;
 use Goldnead\Events\Models\Occurrence;
 use Goldnead\Events\Support\Blueprints;
+use Goldnead\Events\Support\Geocoder;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Statamic\CP\PublishForm;
+use Statamic\Facades\CP\Toast;
 
 /**
  * Dates in the Control Panel.
@@ -46,7 +48,7 @@ class OccurrenceController extends Controller
         $attributes = $this->attributes($values);
         $this->assertUsable($attributes);
 
-        $model->occurrences()->create($attributes);
+        $this->warnIfUnplaced($model->occurrences()->create($attributes));
 
         return [
             'saved' => true,
@@ -107,6 +109,7 @@ class OccurrenceController extends Controller
 
         $model->fill($attributes)->save();
         $model->reschedule($newStart, $newEnd);
+        $this->warnIfUnplaced($model);
 
         return ['saved' => true];
     }
@@ -157,6 +160,16 @@ class OccurrenceController extends Controller
         }
     }
 
+    /** A missed lookup must not block the save, but the editor has to hear of it. */
+    private function warnIfUnplaced(Occurrence $occurrence): void
+    {
+        $hasAddress = filled($occurrence->venue_city) || filled($occurrence->venue_postal_code);
+
+        if (Geocoder::enabled() && $hasAddress && blank($occurrence->venue_latitude) && blank($occurrence->venue_longitude)) {
+            Toast::error(__('events::cp.geocoding_missed'));
+        }
+    }
+
     /**
      * The brand scope is what keeps an operator in brand A from reading a brand B
      * row by guessing its id, so the lookup deliberately goes through the model's
@@ -184,8 +197,10 @@ class OccurrenceController extends Controller
             'venue_postal_code' => $previous?->venue_postal_code,
             'venue_city' => $previous?->venue_city,
             'venue_country' => $previous?->venue_country,
-            'venue_latitude' => $previous?->venue_latitude,
-            'venue_longitude' => $previous?->venue_longitude,
+            // With geocoding on, a copied point would count as typed by hand and
+            // stay behind when the address is changed for the next date.
+            'venue_latitude' => Geocoder::enabled() ? null : $previous?->venue_latitude,
+            'venue_longitude' => Geocoder::enabled() ? null : $previous?->venue_longitude,
             // Absichtlich NICHT vorbelegt: ein Ticket-Link gilt fuer genau
             // einen Abend. Den vom Vorgaenger zu uebernehmen schickt das
             // Publikum an die falsche Kasse.

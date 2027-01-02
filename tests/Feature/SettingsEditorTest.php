@@ -97,6 +97,7 @@ it('bietet genau die Schluessel an, die zur Anfragezeit gelesen werden', functio
         'feeds.past_days',
         'feeds.max_occurrences',
         'feeds.cache_seconds',
+        'geocoding.enabled',
         'cp.per_page',
     ]);
 });

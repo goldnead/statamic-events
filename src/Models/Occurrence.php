@@ -13,6 +13,7 @@ use Goldnead\Events\Events\OccurrenceRescheduled;
 use Goldnead\Events\Events\OccurrenceScheduled;
 use Goldnead\Events\Exceptions\InvalidOccurrenceWindow;
 use Goldnead\Events\Exceptions\UnlocatableOccurrence;
+use Goldnead\Events\Support\Geocoder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -38,6 +39,7 @@ use Illuminate\Support\Str;
  * @property string|null $venue_postal_code
  * @property string|null $venue_latitude
  * @property string|null $venue_longitude
+ * @property bool $venue_geocoded
  * @property string|null $tickets_url
  * @property bool $is_free
  * @property CarbonImmutable|null $presale_starts_at
@@ -66,6 +68,7 @@ class Occurrence extends Model
     protected $casts = [
         'all_day' => 'boolean',
         'is_free' => 'boolean',
+        'venue_geocoded' => 'boolean',
         'status' => OccurrenceStatus::class,
         'sequence' => 'integer',
     ];
@@ -133,6 +136,10 @@ class Occurrence extends Model
             $occurrence->assertLocatable();
             $occurrence->assertOrdered();
             $occurrence->assertPresaleOrdered();
+        });
+
+        static::saving(function (Occurrence $occurrence): void {
+            Geocoder::fill($occurrence);
         });
 
         static::updating(function (Occurrence $occurrence): void {
